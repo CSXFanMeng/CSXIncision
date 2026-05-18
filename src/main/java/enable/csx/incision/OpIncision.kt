@@ -46,7 +46,7 @@ import taboolib.module.incision.api.Theatre
  * @see ConfigUtils
  */
 @Surgeon
-object IncisionTest {
+object OpIncision {
     
     /**
      * 检查调用来源是否在白名单中
