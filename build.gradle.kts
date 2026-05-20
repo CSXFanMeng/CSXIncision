@@ -30,7 +30,7 @@ taboolib {
             name("CSXFan_Meng")
         }
     }
-    version { taboolib = "6.3.0-932e79c" }
+    version { taboolib = "6.3.0-afd75a7" }
     relocate("ink.ptms.um", "enable.csx.incision.um")
     relocate("top.maplex.arim", "enable.csx.incision.arim")
 }
