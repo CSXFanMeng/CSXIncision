@@ -47,7 +47,7 @@ import taboolib.module.incision.api.Theatre
  */
 @Surgeon
 object OpIncision {
-    
+
     /**
      * 检查调用来源是否在白名单中
      * 
@@ -60,11 +60,11 @@ object OpIncision {
      */
     private fun isInFilterWhitelist(stackTrace: Array<StackTraceElement>): Boolean {
         return ConfigUtils.config.getList("settings.filter")?.stream()
-            ?.anyMatch { filter -> 
-                stackTrace.any { it.className.contains(filter.toString(), ignoreCase = true) } 
+            ?.anyMatch { filter ->
+                stackTrace.any { it.className.contains(filter.toString(), ignoreCase = true) }
             } ?: false
     }
-    
+
     /**
      * 检查玩家 UUID 是否在白名单中
      * 
@@ -79,7 +79,7 @@ object OpIncision {
         return ConfigUtils.config.getList("settings.opUniqueId")?.stream()
             ?.anyMatch { opUniqueId -> playerUuid == opUniqueId } ?: false
     }
-    
+
     /**
      * 输出拦截日志
      * 
@@ -91,14 +91,19 @@ object OpIncision {
      * @param playerUuid 尝试设置 OP 的玩家 UUID
      * @param stackTrace 完整的调用栈信息，用于追溯调用来源
      */
-    private fun logIntercept(methodName: String, playerName: String, playerUuid: String, stackTrace: Array<StackTraceElement>) {
+    private fun logIntercept(
+        methodName: String,
+        playerName: String,
+        playerUuid: String,
+        stackTrace: Array<StackTraceElement>
+    ) {
         println("[安全拦截] $methodName: 玩家名[$playerName] 玩家UUID[$playerUuid]")
         println("[调用栈追踪]")
         for (element in stackTrace) {
             println("    at $element")
         }
     }
-    
+
     /**
      * 验证并处理 CraftPlayer 类型的 setOp 操作
      * 
@@ -121,12 +126,12 @@ object OpIncision {
     private fun handleCraftPlayerSetOp(theatre: Theatre, methodName: String): Any? {
         val args = theatre.arg<Boolean>(0)
         val stackTrace = Thread.currentThread().stackTrace
-        
+
         // 第一层：检查调用来源白名单
         if (isInFilterWhitelist(stackTrace)) {
             return theatre.resume.proceed()
         }
-        
+
         // 第二层：检查玩家 UUID 白名单
         val player: CraftPlayer? = theatre.selfAs<CraftPlayer>()
         if (player != null) {
@@ -135,10 +140,10 @@ object OpIncision {
                 return theatre.override(player)
             }
         }
-        
+
         return theatre.resume.proceed()
     }
-    
+
     /**
      * 验证并处理 GameProfile 类型的 addOp/removeOp 操作
      * 
@@ -163,12 +168,12 @@ object OpIncision {
      */
     private fun handleGameProfileOp(theatre: Theatre, methodName: String): Any? {
         val stackTrace = Thread.currentThread().stackTrace
-        
+
         // 第一层：检查调用来源白名单
         if (isInFilterWhitelist(stackTrace)) {
             return theatre.resume.proceed()
         }
-        
+
         // 第二层：检查 GameProfile UUID 白名单
         val gameProfile: GameProfile? = theatre.arg<GameProfile>(0)
         if (gameProfile != null) {
@@ -177,10 +182,10 @@ object OpIncision {
                 return theatre.override(gameProfile)
             }
         }
-        
+
         return theatre.resume.proceed()
     }
-    
+
     @Splice("method:org.bukkit.craftbukkit.v1_12_R1.entity.CraftPlayer#setOp(*)void")
     fun craftPlayerSetOp(theatre: Theatre): Any? {
         return handleCraftPlayerSetOp(theatre, "craftPlayerSetOp")
