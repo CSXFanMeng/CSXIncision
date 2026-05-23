@@ -40,23 +40,22 @@
 
 ### 1. OP 权限动态拦截
 
-通过 [`OpIncision.kt`](src/main/java/enable/csx/incision/OpIncision.kt) 实现的双重验证机制：
+通过 [`handler/BukkitOpHandler.kt`](src/main/java/com/csx/incision/handler/BukkitOpHandler.kt) 和 [`handler/NmsOpHandler.kt`](src/main/java/com/csx/incision/handler/NmsOpHandler.kt) 实现的双重验证机制：
 
-```kotlin
-@Surgeon  // 标记为施术者，在 CONST 阶段自动扫描
-object OpIncision {
-    
+```
+// handler/OpValidator.kt - 验证逻辑
+object OpValidator {
     // 第一层：检查调用来源是否在白名单中
-    private fun isInFilterWhitelist(stackTrace: Array<StackTraceElement>): Boolean {
-        return ConfigUtils.config.getList("settings.filter")?.stream()
+    fun isInFilterWhitelist(stackTrace: Array<StackTraceElement>): Boolean {
+        return ConfigManager.config.getList("settings.filter")?.stream()
             ?.anyMatch { filter ->
                 stackTrace.any { it.className.contains(filter.toString(), ignoreCase = true) }
             } ?: false
     }
     
     // 第二层：检查玩家 UUID 是否在白名单中
-    private fun isInOpWhitelist(playerUuid: String): Boolean {
-        return ConfigUtils.config.getList("settings.opUniqueId")?.stream()
+    fun isInOpWhitelist(playerUuid: String): Boolean {
+        return ConfigManager.config.getList("settings.opUniqueId")?.stream()
             ?.anyMatch { opUniqueId -> playerUuid == opUniqueId } ?: false
     }
 }
@@ -85,9 +84,9 @@ object OpIncision {
 
 ### 2. 配置管理
 
-通过 [`ConfigUtils.kt`](src/main/java/enable/csx/incision/ConfigUtils.kt) 和 [`config.yml`](src/main/resources/config.yml) 实现灵活的白名单配置：
+通过 [`config/ConfigManager.kt`](src/main/java/com/csx/incision/config/ConfigManager.kt) 和 [`config.yml`](src/main/resources/config.yml) 实现灵活的白名单配置：
 
-```yaml
+```
 settings:
   # 调用来源白名单（类名关键字，宽松匹配）
   filter:
@@ -112,8 +111,8 @@ settings:
 ```
 [安全拦截] craftPlayerSetOp(参数:true): 玩家名[Steve] 玩家UUID[123e4567-e89b-12d3-a456-426614174000]
 [调用栈追踪]
-    at com.csx.incision.OpIncision.logIntercept(OpIncision.kt:100)
-    at com.csx.incision.OpIncision.handleCraftPlayerSetOp(OpIncision.kt:139)
+    at com.csx.incision.logger.SecurityLogger.logIntercept(SecurityLogger.kt:25)
+    at com.csx.incision.handler.BukkitOpHandler.handleCraftPlayerSetOp(BukkitOpHandler.kt:48)
     at com.example.malicious.Plugin.onCommand(Plugin.java:50)
     at org.bukkit.command.PluginCommand.execute(PluginCommand.java:44)
     ...
@@ -136,13 +135,13 @@ settings:
 
 #### Windows
 
-```powershell
+```
 .\gradlew.bat clean build
 ```
 
 #### macOS / Linux
 
-```bash
+```
 ./gradlew clean build
 ```
 
@@ -159,7 +158,7 @@ settings:
 
 编辑 `config.yml` 添加受信任的插件和管理员：
 
-```yaml
+```
 settings:
   filter:
     - "Essentials"           # 信任 Essentials 插件
@@ -175,24 +174,44 @@ settings:
 
 ## 🏗️ 项目结构
 
+### 模块化架构
+
 ```
 CSXIncision/
 ├── src/main/java/com/csx/incision/
-│   ├── Enable.java              # 插件主入口（生命周期管理）
-│   ├── OpIncision.kt            # OP 权限拦截器（核心业务逻辑，253 行）
-│   └── ConfigUtils.kt           # 配置管理工具（支持热重载）
+│   ├── CSXIncision.kt             # 主插件入口（生命周期管理）
+│   ├── config/
+│   │   └── ConfigManager.kt       # 配置管理器（支持热重载）
+│   ├── handler/
+│   │   ├── OpValidator.kt         # OP 权限验证器（双重白名单）
+│   │   ├── BukkitOpHandler.kt     # Bukkit API 层拦截器（11个方法）
+│   │   └── NmsOpHandler.kt        # NMS 层拦截器（2个方法）
+│   └── logger/
+│       └── SecurityLogger.kt      # 安全审计日志记录器
 ├── src/main/resources/
-│   └── config.yml               # 默认配置文件
-├── taboolib-6.3.0-afd75a7/      # TabooLib 框架源码（本地引用）
-│   └── module/incision/         # Incision 字节码注入模块
-│       ├── annotation/          # @Surgeon, @Splice 等注解定义
-│       ├── api/                 # Theatre, Suture 等公共 API
-│       ├── loader/              # JVMTI, Instrumentation 后端加载器
-│       ├── weaver/              # Scalpel, SiteWeaver 字节码织入器
-│       └── runtime/             # TheatreDispatcher 运行时调度器
-├── build.gradle.kts             # Gradle 构建配置
-└── README.md                    # 项目文档
+│   └── config.yml                 # 默认配置文件
+├── taboolib-6.3.0-afd75a7/        # TabooLib 框架源码（本地引用）
+│   └── module/incision/           # Incision 字节码注入模块
+│       ├── annotation/            # @Surgeon, @Splice 等注解定义
+│       ├── api/                   # Theatre, Suture 等公共 API
+│       ├── loader/                # JVMTI, Instrumentation 后端加载器
+│       ├── weaver/                # Scalpel, SiteWeaver 字节码织入器
+│       └── runtime/               # TheatreDispatcher 运行时调度器
+├── build.gradle.kts               # Gradle 构建配置
+└── README.md                      # 项目文档
 ```
+
+### 模块职责说明
+
+| 模块 | 文件 | 职责 | 行数 |
+|------|------|------|------|
+| **主入口** | `CSXIncision.kt` | 插件生命周期管理 | 25 |
+| **配置管理** | `config/ConfigManager.kt` | 配置文件加载与热重载 | 26 |
+| **权限验证** | `handler/OpValidator.kt` | 双重白名单验证逻辑 | 50 |
+| **Bukkit拦截** | `handler/BukkitOpHandler.kt` | Bukkit API层11个方法拦截 | 113 |
+| **NMS拦截** | `handler/NmsOpHandler.kt` | NMS底层2个方法拦截 | 67 |
+| **安全日志** | `logger/SecurityLogger.kt` | 审计日志输出 | 38 |
+| **总计** | **7个文件** | **模块化清晰分离** | **319** |
 
 ---
 
@@ -217,7 +236,7 @@ CSXIncision/
          ↓
 8. 运行期命中目标方法 → IncisionBridge → TheatreDispatcher → 执行 handler
          ↓
-9. OpIncision 验证白名单 → proceed() 放行 或 override() 拦截
+9. Handler 验证白名单 → proceed() 放行 或 override() 拦截
 ```
 
 ### 验证流程
@@ -242,12 +261,27 @@ setOp() 调用
 
 ### 添加新的拦截方法
 
-在 [`OpIncision.kt`](src/main/java/com/csx/incision/OpIncision.kt) 中添加新的 `@Splice` 方法：
+根据拦截层面选择对应的 Handler 类：
 
-```kotlin
+#### Bukkit API 层拦截
+
+在 [`handler/BukkitOpHandler.kt`](src/main/java/com/csx/incision/handler/BukkitOpHandler.kt) 中添加：
+
+```
 @Splice("method:org.bukkit.craftbukkit.v1_12_R1.entity.CraftPlayer#setOp(*)void")
 fun craftPlayerSetOp(theatre: Theatre): Any? {
     return handleCraftPlayerSetOp(theatre, "craftPlayerSetOp")
+}
+```
+
+#### NMS 层拦截
+
+在 [`handler/NmsOpHandler.kt`](src/main/java/com/csx/incision/handler/NmsOpHandler.kt) 中添加：
+
+```
+@Splice("method:net.minecraft.server.v1_12_R1.PlayerList#addOp(*)void")
+fun playerListAddOp(theatre: Theatre): Any? {
+    return handleGameProfileOp(theatre, "playerListAddOp")
 }
 ```
 
