@@ -112,8 +112,8 @@ settings:
 ```
 [安全拦截] craftPlayerSetOp(参数:true): 玩家名[Steve] 玩家UUID[123e4567-e89b-12d3-a456-426614174000]
 [调用栈追踪]
-    at enable.csx.incision.OpIncision.logIntercept(OpIncision.kt:100)
-    at enable.csx.incision.OpIncision.handleCraftPlayerSetOp(OpIncision.kt:139)
+    at com.csx.incision.OpIncision.logIntercept(OpIncision.kt:100)
+    at com.csx.incision.OpIncision.handleCraftPlayerSetOp(OpIncision.kt:139)
     at com.example.malicious.Plugin.onCommand(Plugin.java:50)
     at org.bukkit.command.PluginCommand.execute(PluginCommand.java:44)
     ...
@@ -177,7 +177,7 @@ settings:
 
 ```
 CSXIncision/
-├── src/main/java/enable/csx/incision/
+├── src/main/java/com/csx/incision/
 │   ├── Enable.java              # 插件主入口（生命周期管理）
 │   ├── OpIncision.kt            # OP 权限拦截器（核心业务逻辑，253 行）
 │   └── ConfigUtils.kt           # 配置管理工具（支持热重载）
@@ -242,7 +242,7 @@ setOp() 调用
 
 ### 添加新的拦截方法
 
-在 [`OpIncision.kt`](src/main/java/enable/csx/incision/OpIncision.kt) 中添加新的 `@Splice` 方法：
+在 [`OpIncision.kt`](src/main/java/com/csx/incision/OpIncision.kt) 中添加新的 `@Splice` 方法：
 
 ```kotlin
 @Splice("method:org.bukkit.craftbukkit.v1_12_R1.entity.CraftPlayer#setOp(*)void")

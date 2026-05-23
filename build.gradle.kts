@@ -31,8 +31,8 @@ taboolib {
         }
     }
     version { taboolib = "6.3.0-afd75a7" }
-    relocate("ink.ptms.um", "enable.csx.incision.um")
-    relocate("top.maplex.arim", "enable.csx.incision.arim")
+    relocate("ink.ptms.um", "com.csx.incision.um")
+    relocate("top.maplex.arim", "com.csx.incision.arim")
 }
 
 repositories {
