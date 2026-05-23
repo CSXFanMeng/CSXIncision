@@ -21,7 +21,7 @@ taboolib {
     env {
         // 安装模块
         install(Basic)
-        install(Bukkit, BukkitUtil, BukkitHook, BukkitNMS, BukkitNMSUtil, BukkitUI)
+        install(Bukkit, BukkitUtil, BukkitHook, BukkitNMS, BukkitNMSUtil, BukkitUI, BukkitNMSEntityAI, BukkitNavigation)
         install(Incision)
         debug = true
     }
@@ -30,9 +30,9 @@ taboolib {
             name("CSXFan_Meng")
         }
     }
-    version { taboolib = "6.3.0-afd75a7" }
-    relocate("ink.ptms.um", "com.csx.incision.um")
-    relocate("top.maplex.arim", "com.csx.incision.arim")
+    version { taboolib = "6.3.0-932e79c" }
+    relocate("ink.ptms.um", "csx.incision.um")
+    relocate("top.maplex.arim", "csx.incision.arim")
 }
 
 repositories {
