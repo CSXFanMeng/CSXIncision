@@ -21,7 +21,7 @@ taboolib {
     env {
         // 安装模块
         install(Basic)
-        install(Bukkit, BukkitUtil, BukkitHook, BukkitNMS, BukkitNMSUtil, BukkitUI, BukkitNMSEntityAI, BukkitNavigation)
+        install(Bukkit)
         install(Incision)
         debug = true
     }
