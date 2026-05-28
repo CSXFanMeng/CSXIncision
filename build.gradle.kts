@@ -31,8 +31,6 @@ taboolib {
         }
     }
     version { taboolib = "6.3.0-afd75a7" }
-    relocate("ink.ptms.um", "csx.incision.um")
-    relocate("top.maplex.arim", "csx.incision.arim")
 }
 
 repositories {
@@ -41,8 +39,6 @@ repositories {
 }
 
 dependencies {
-    taboo("ink.ptms:um:1.2.1")
-    taboo("top.maplex.arim:Arim:1.3.12")
     compileOnly("ink.ptms:nms-all:1.0.0")
     compileOnly("ink.ptms.core:v12004:12004:mapped")
     compileOnly("ink.ptms.core:v12004:12004:universal")
