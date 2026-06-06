@@ -3,6 +3,7 @@ package csx.incision.interceptor
 import csx.incision.core.OpPermissionValidator
 import taboolib.module.incision.annotation.Splice
 import taboolib.module.incision.annotation.Surgeon
+import taboolib.module.incision.annotation.Version
 import taboolib.module.incision.api.Theatre
 
 /**
@@ -63,66 +64,79 @@ import taboolib.module.incision.api.Theatre
 object OpPermissionInterceptor {
 
     @Splice("method:org.bukkit.craftbukkit.v1_12_R1.entity.CraftPlayer#setOp(*)void")
+    @Version("1.12", "1.12.2")
     fun craftPlayerSetOp(theatre: Theatre): Any? {
         return OpPermissionValidator.handleCraftPlayerSetOp(theatre, "craftPlayerSetOp")
     }
 
     @Splice("method:org.bukkit.craftbukkit.v1_12_R1.entity.CraftOfflinePlayer#setOp(*)void")
+    @Version("1.12", "1.12.2")
     fun craftOfflinePlayerSetOp(theatre: Theatre): Any? {
         return OpPermissionValidator.handleCraftPlayerSetOp(theatre, "craftOfflinePlayerSetOp")
     }
 
     @Splice("method:org.bukkit.craftbukkit.v1_12_R1.entity.CraftHumanEntity#setOp(*)void")
+    @Version("1.12", "1.12.2")
     fun craftHumanEntitySetOp(theatre: Theatre): Any? {
         return OpPermissionValidator.handleCraftPlayerSetOp(theatre, "craftHumanEntitySetOp")
     }
 
     @Splice("method:org.bukkit.craftbukkit.v1_12_R1.entity.CraftBlockCommandSender#setOp(*)void")
+    @Version("1.12", "1.12.2")
     fun craftBlockCommandSenderSetOp(theatre: Theatre): Any? {
         return OpPermissionValidator.handleCraftPlayerSetOp(theatre, "craftBlockCommandSenderSetOp")
     }
 
     @Splice("method:org.bukkit.craftbukkit.v1_12_R1.entity.CraftConsoleCommandSender#setOp(*)void")
+    @Version("1.12", "1.12.2")
     fun craftConsoleCommandSenderSetOp(theatre: Theatre): Any? {
         return OpPermissionValidator.handleCraftPlayerSetOp(theatre, "craftConsoleCommandSenderSetOp")
     }
 
     @Splice("method:org.bukkit.craftbukkit.v1_12_R1.entity.CraftEntity#setOp(*)void")
+    @Version("1.12", "1.12.2")
     fun craftEntitySetOp(theatre: Theatre): Any? {
         return OpPermissionValidator.handleCraftPlayerSetOp(theatre, "craftEntitySetOp")
     }
 
     @Splice("method:org.bukkit.craftbukkit.v1_12_R1.entity.CraftFunctionCommandSender#setOp(*)void")
+    @Version("1.12", "1.12.2")
     fun craftFunctionCommandSenderSetOp(theatre: Theatre): Any? {
         return OpPermissionValidator.handleCraftPlayerSetOp(theatre, "craftFunctionCommandSenderSetOp")
     }
 
     @Splice("method:org.bukkit.craftbukkit.v1_12_R1.entity.CraftMinecartCommandSender#setOp(*)void")
+    @Version("1.12", "1.12.2")
     fun craftMinecartCommandSenderSetOp(theatre: Theatre): Any? {
         return OpPermissionValidator.handleCraftPlayerSetOp(theatre, "craftMinecartCommandSenderSetOp")
     }
 
     @Splice("method:org.bukkit.craftbukkit.v1_12_R1.entity.CraftRemoteConsoleCommandSender#setOp(*)void")
+    @Version("1.12", "1.12.2")
     fun craftRemoteConsoleCommandSenderSetOp(theatre: Theatre): Any? {
         return OpPermissionValidator.handleCraftPlayerSetOp(theatre, "craftRemoteConsoleCommandSenderSetOp")
     }
 
     @Splice("method:org.bukkit.craftbukkit.v1_12_R1.command.ProxiedNativeCommandSender#setOp(*)void")
+    @Version("1.12", "1.12.2")
     fun proxiedNativeCommandSenderSetOp(theatre: Theatre): Any? {
         return OpPermissionValidator.handleCraftPlayerSetOp(theatre, "proxiedNativeCommandSenderSetOp")
     }
 
     @Splice("method:net.minecraft.server.v1_12_R1.PlayerList#addOp(*)void")
+    @Version("1.12", "1.12.2")
     fun playerListAddOp(theatre: Theatre): Any? {
         return OpPermissionValidator.handleGameProfileOp(theatre, "playerListAddOp")
     }
 
     @Splice("method:net.minecraft.server.v1_12_R1.PlayerList#removeOp(*)void")
+    @Version("1.12", "1.12.2")
     fun playerListRemoveOp(theatre: Theatre): Any? {
         return OpPermissionValidator.handleGameProfileOp(theatre, "playerListRemoveOp")
     }
 
     @Splice("method:org.bukkit.permissions.ServerOperator#setOp(*)void")
+    @Version("1.8", "26.1.2")
     fun serverOperatorSetOp(theatre: Theatre): Any? {
         return OpPermissionValidator.handleCraftPlayerSetOp(theatre, "serverOperatorSetOp")
     }
