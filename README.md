@@ -109,8 +109,6 @@ gradlew.bat clean build
 4. **重载配置**
    ```bash
    # 修改配置后无需重启，插件会自动热重载
-   # 或者手动重载
-   /tabooLib reload
    ```
 
 ---
