@@ -30,7 +30,7 @@ taboolib {
             name("CSXFan_Meng")
         }
     }
-    version { taboolib = "6.3.0-afd75a7" }
+    version { taboolib = "6.3.0-b0ee24a" }
 }
 
 repositories {
