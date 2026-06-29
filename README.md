@@ -406,7 +406,7 @@ taboolib {
 | **TabooLib**      | 6.3.0  | Minecraft 插件开发框架   |
 | **Incision**      | 内置     | 字节码注入模块            |
 | **Minecraft NMS** | 1.12.2 | 原生 Minecraft 服务器接口 |
-| **Gradle**        | 7.0+   | 构建工具               |
+| **Gradle**        | 8.0+   | 构建工具               |
 | **JVM**           | 1.8+   | 运行环境               |
 
 ### 依赖管理
