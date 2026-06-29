@@ -69,7 +69,7 @@ CSXIncision 是一款专为 Minecraft 1.12.2 服务器设计的 OP 权限安全�
 
 ```bash
 # 克隆仓库
-git clone https://github.com/your-repo/CSXIncision.git
+git clone https://github.com/CSXFanMeng/CSXIncision.git
 cd CSXIncision
 
 # 编译项目（Windows）
@@ -83,18 +83,7 @@ gradlew.bat clean build
 
 ### 安装部署
 
-1. **复制插件文件**
-   ```bash
-   cp build/libs/CSXIncision-1.0.0.jar <服务器目录>/plugins/
-   ```
-
-2. **启动服务器**
-   ```bash
-   # 首次启动会自动生成配置文件
-   java -jar server.jar
-   ```
-
-3. **配置白名单**
+1. **配置白名单**
 
    编辑 `plugins/CSXIncision/config.yml`，添加可信插件和管理员 UUID：
    ```yaml
@@ -106,7 +95,7 @@ gradlew.bat clean build
        - "65bc4587-4ef0-3181-9a1a-b764c84f7e4f"  # 服主 UUID
    ```
 
-4. **重载配置**
+2. **重载配置**
    ```bash
    # 修改配置后无需重启，插件会自动热重载
    ```
@@ -447,26 +436,6 @@ dependencies {
 
 ---
 
-## 🤝 贡献指南
-
-### 提交流程
-
-1. Fork 本仓库
-2. 创建特性分支 (`git checkout -b feature/AmazingFeature`)
-3. 提交更改 (`git commit -m 'Add some AmazingFeature'`)
-4. 推送到分支 (`git push origin feature/AmazingFeature`)
-5. 开启 Pull Request
-
-### 代码审查要点
-
-- ✅ 遵循 Kotlin 编码规范
-- ✅ 完整的 Javadoc 注释
-- ✅ 版本号与 `gradle.properties` 一致
-- ✅ 无编译错误和警告
-- ✅ 保持分层架构清晰
-
----
-
 ## 📄 许可证
 
 本项目采用 **MIT 许可证**。详情请参阅 [LICENSE](LICENSE) 文件。
@@ -481,19 +450,11 @@ dependencies {
 
 ---
 
-## 🙏 致谢
-
-- [TabooLib](https://taboolib.net/) - 强大的 Minecraft 插件开发框架
-- [Incision Module](https://taboolib.net/module/incision) - 字节码注入技术支持
-- Minecraft 社区 - 提供优秀的游戏平台
-
----
-
 ## 📞 支持与反馈
 
-- 🐛 **报告问题**: [GitHub Issues](https://github.com/your-repo/CSXIncision/issues)
-- 💬 **讨论交流**: [GitHub Discussions](https://github.com/your-repo/CSXIncision/discussions)
-- 📧 **邮件联系**: your-email@example.com
+- 🐛 **报告问题**: [GitHub Issues](https://github.com/CSXFanMeng/CSXIncision/issues)
+- 💬 **讨论交流**: [GitHub Discussions](https://github.com/CSXFanMeng/CSXIncision/discussions)
+- 📧 **邮件联系**: csxhyfanmeng@qq.com
 
 ---
 
