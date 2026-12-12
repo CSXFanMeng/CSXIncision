@@ -1,36 +1,30 @@
-import io.izzel.taboolib.gradle.*
+import io.izzel.taboolib.gradle.Basic
+import io.izzel.taboolib.gradle.Bukkit
+import io.izzel.taboolib.gradle.Incision
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
-
 plugins {
     java
-    id("io.izzel.taboolib") version "2.0.37"
+    id("io.izzel.taboolib") version "3.0.4"
     id("org.jetbrains.kotlin.jvm") version "1.9.25"
 }
 
-kotlin {
-    sourceSets.all {
-        languageSettings {
-            languageVersion = "2.0"
-        }
-    }
-}
+kotlin { sourceSets.all { languageSettings { languageVersion = "2.0" } } }
 
 taboolib {
     env {
-        // 安装模块
         install(Basic)
         install(Bukkit)
         install(Incision)
-        debug = true
+        debug.set(true)
     }
     description {
-        contributors {
-            name("CSXFan_Meng")
-        }
+        // Old Bukkit versions predate the plugin.yml api-version field.
+        bukkitApi.unsetConvention()
+        contributors { name("CSXFan_Meng") }
     }
-    version { taboolib = "6.3.0-c6f096d" }
+    version { taboolib.set("6.5.0-3d05d45") }
 }
 
 repositories {
@@ -39,6 +33,8 @@ repositories {
 }
 
 dependencies {
+    // Match the ASM version used by the TabooLib shared runtime.
+    compileOnly("org.ow2.asm:asm:9.8")
     compileOnly("ink.ptms:nms-all:1.0.0")
     compileOnly("ink.ptms.core:v12004:12004:mapped")
     compileOnly("ink.ptms.core:v12004:12004:universal")
@@ -46,9 +42,7 @@ dependencies {
     compileOnly(fileTree("G:/Verify-nettyLibs"))
 }
 
-tasks.withType<JavaCompile> {
-    options.encoding = "UTF-8"
-}
+tasks.withType<JavaCompile> { options.encoding = "UTF-8" }
 
 tasks.withType<KotlinCompile> {
     compilerOptions {
