@@ -35,6 +35,7 @@ repositories {
 dependencies {
     // Match the ASM version used by the TabooLib shared runtime.
     compileOnly("org.ow2.asm:asm:9.8")
+    compileOnly("org.ow2.asm:asm-tree:9.8")
     compileOnly("ink.ptms:nms-all:1.0.0")
     compileOnly("ink.ptms.core:v12004:12004:mapped")
     compileOnly("ink.ptms.core:v12004:12004:universal")

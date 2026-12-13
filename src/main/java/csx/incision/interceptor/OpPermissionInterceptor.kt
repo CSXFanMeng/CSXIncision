@@ -20,12 +20,12 @@ internal object OpPermissionInterceptor {
 
     private var installed: Suture? = null
 
-    /** 先准备共享织入依赖，再用一组切点注册 Bukkit 和 NMS 路径。 */
+    /** 先注册 Bukkit 与 NMS 切点，再检查授予和撤销的实际织入。 */
     fun install() {
         check(installed == null) { "OP interception is already installed" }
         loadIncisionAsm()
         val targets = OpTargets.discover(Bukkit.getServer().javaClass)
-        installed =
+        val suture =
             Scalpel.transient {
                 for (method in targets.bukkit) {
                     splice(method.incisionDescriptor()) { theatre ->
@@ -34,15 +34,16 @@ internal object OpPermissionInterceptor {
                         }
                     }
                 }
-                for ((method, readPlayer) in targets.native) {
+                for ((method, target) in targets.native) {
                     splice(method.incisionDescriptor()) { theatre ->
                         OpPermissionValidator.intercept(theatre) {
-                            readPlayer(theatre.args.firstOrNull())
+                            target.readPlayer(theatre.args.firstOrNull())
                         }
                     }
                 }
             }
-        info("已注册 OP 拦截点：Bukkit ${targets.bukkit.size}，NMS ${targets.native.size}")
+        installed = suture
+        OpHookCheck.report(targets, suture)
     }
 
     /** ASM 的树模型和帧校验与 Incision 共享同一类加载器。 */
@@ -66,8 +67,10 @@ internal object OpPermissionInterceptor {
         val suture = installed ?: return
         if (suture.state != Suture.State.HEALED && !suture.heal()) {
             warning("OP 拦截点恢复失败，请检查 Incision 日志")
+            return
         }
         installed = null
+        info("OP 拦截点已恢复")
     }
 
     /** 使用实际声明类和精确参数类型，区分同名重载与继承方法。 */
