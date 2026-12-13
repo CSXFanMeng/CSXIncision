@@ -20,9 +20,12 @@ internal object OpPermissionInterceptor {
 
     private var installed: Suture? = null
 
+    @Volatile private var status: List<OpHookStatus> = uncheckedStatus()
+
     /** 先注册 Bukkit 与 NMS 切点，再检查授予和撤销的实际织入。 */
     fun install() {
-        check(installed == null) { "OP interception is already installed" }
+        // 已持有切点时保留原分派和检查时间，避免重复插入。
+        if (installed != null) return
         loadIncisionAsm()
         val targets = OpTargets.discover(Bukkit.getServer().javaClass)
         val suture =
@@ -43,8 +46,25 @@ internal object OpPermissionInterceptor {
                 }
             }
         installed = suture
-        OpHookCheck.report(targets, suture)
+        val checked =
+            OpHookCheck.inspect(
+                targets.bukkit,
+                targets.native.mapValues { it.value.operation },
+                suture,
+            )
+        status = checked
+        for (operation in checked) {
+            for (line in operation.lines()) {
+                if (operation.state == OpHookState.ACTIVE) info(line) else warning(line)
+            }
+        }
     }
+
+    /** 命令只读取一次已发布的快照，避免两项状态来自不同轮检查。 */
+    fun statusLines(): List<String> = status.flatMap(OpHookStatus::lines)
+
+    private fun uncheckedStatus(): List<OpHookStatus> =
+        OpOperation.entries.map { OpHookStatus(it, 0, 0, 0, 0, emptyList(), null) }
 
     /** ASM 的树模型和帧校验与 Incision 共享同一类加载器。 */
     private fun loadIncisionAsm() {
@@ -70,6 +90,7 @@ internal object OpPermissionInterceptor {
             return
         }
         installed = null
+        status = uncheckedStatus()
         info("OP 拦截点已恢复")
     }
 

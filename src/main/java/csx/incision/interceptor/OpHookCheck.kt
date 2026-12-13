@@ -1,14 +1,13 @@
 package csx.incision.interceptor
 
 import java.lang.reflect.Method
+import java.time.Instant
 import java.util.concurrent.atomic.AtomicReference
 import org.objectweb.asm.ClassReader
 import org.objectweb.asm.ClassVisitor
 import org.objectweb.asm.MethodVisitor
 import org.objectweb.asm.Opcodes
 import org.objectweb.asm.Type
-import taboolib.common.platform.function.info
-import taboolib.common.platform.function.warning
 import taboolib.module.incision.api.MethodCoordinate
 import taboolib.module.incision.api.Suture
 import taboolib.module.incision.loader.Backend
@@ -26,13 +25,19 @@ internal object OpHookCheck {
         "(Ljava/lang/Class;Ljava/lang/String;Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;"
 
     /** 每个声明类只重转换一次，为两个操作复用同一份检查结果。 */
-    fun report(targets: OpTargets, suture: Suture) {
+    fun inspect(
+        bukkit: Set<Method>,
+        native: Map<Method, OpOperation?>,
+        suture: Suture,
+    ): List<OpHookStatus> {
         val backend = selectBackend()
-        val failures = hashMapOf<Method, String>()
-        for ((owner, methods) in
-            (targets.bukkit + targets.native.keys).groupBy { it.declaringClass }) {
+        val failures = hashMapOf<Method, OpHookIssue>()
+        for ((owner, methods) in (bukkit + native.keys).groupBy { it.declaringClass }) {
             if (backend == null) {
-                methods.forEach { failures[it] = "织入后端不可用" }
+                methods.forEach {
+                    failures[it] =
+                        OpHookIssue(OpHookIssueCode.BACKEND_UNAVAILABLE, it.coordinate().signature)
+                }
                 continue
             }
             val result = runCatching { observe(backend, owner, methods) }
@@ -41,14 +46,22 @@ internal object OpHookCheck {
                 val reason =
                     result.exceptionOrNull()?.let { "${it.javaClass.simpleName}: ${it.message}" }
                         ?: "重转换未能提供字节码"
-                methods.forEach { failures[it] = "未确认（$reason）" }
+                methods.forEach {
+                    failures[it] =
+                        OpHookIssue(
+                            OpHookIssueCode.BYTECODE_UNAVAILABLE,
+                            it.coordinate().signature,
+                            reason,
+                        )
+                }
                 continue
             }
             for (method in methods) {
                 val coordinate = method.coordinate()
                 val advice = TheatreDispatcher.findChain(coordinate)?.list().orEmpty()
                 if (coordinate !in observation) {
-                    failures[method] = "未发现 SPLICE 入口"
+                    failures[method] =
+                        OpHookIssue(OpHookIssueCode.SPLICE_MISSING, coordinate.signature)
                 } else if (
                     advice.none {
                         it.enabled &&
@@ -56,33 +69,38 @@ internal object OpHookCheck {
                             it.id.startsWith("${suture.id}@")
                     }
                 ) {
-                    failures[method] = "未发现本插件的分派条目"
+                    failures[method] =
+                        OpHookIssue(OpHookIssueCode.ADVICE_MISSING, coordinate.signature)
                 }
             }
         }
 
-        val unclassified = targets.native.filterValues { it.operation == null }.keys
-        for (operation in OpOperation.entries) {
-            val native = targets.native.filterValues { it.operation == operation }.keys
-            val missing = (targets.bukkit + native).filter { it in failures }
-            val counts =
-                "Bukkit ${targets.bukkit.count { it !in failures }}/${targets.bukkit.size}，" +
-                    "NMS ${native.count { it !in failures }}/${native.size}"
-            val label = "OP ${operation.label}切点"
-            if (native.isNotEmpty() && unclassified.isEmpty() && missing.isEmpty()) {
-                info("$label 已生效（$counts）")
-                continue
-            }
-            val details = buildList {
-                if (native.isEmpty()) add("未定位到对应的 NMS 方法")
-                if (unclassified.isNotEmpty()) {
-                    add("操作归属未确认: ${unclassified.joinToString { it.coordinate().signature }}")
+        val checkedAt = Instant.now()
+        val unclassified = native.filterValues { it == null }.keys
+        return OpOperation.entries.map { operation ->
+            val targets = native.filterValues { it == operation }.keys
+            val issues = buildList {
+                if (targets.isEmpty()) add(OpHookIssue(OpHookIssueCode.NMS_TARGET_MISSING))
+                for (method in unclassified) {
+                    add(
+                        OpHookIssue(
+                            OpHookIssueCode.OPERATION_UNKNOWN,
+                            method.coordinate().signature,
+                        )
+                    )
+                    failures[method]?.let(::add)
                 }
-                for (method in missing) {
-                    add("${method.coordinate().signature} ${failures.getValue(method)}")
-                }
+                (bukkit + targets).mapNotNull(failures::get).forEach(::add)
             }
-            warning("$label 未完整确认生效（$counts）${details.joinToString("；", prefix = " ")}")
+            OpHookStatus(
+                operation,
+                bukkit.count { it !in failures },
+                bukkit.size,
+                targets.count { it !in failures },
+                targets.size,
+                issues,
+                checkedAt,
+            )
         }
     }
 
