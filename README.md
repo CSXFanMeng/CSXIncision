@@ -48,9 +48,9 @@ CSXIncision 是面向 Bukkit 系列服务端的 OP 权限管理插件。它用 *
 | --- | --- |
 | **跨版本拦截** | 从当前核心解析玩家 API 和 NMS 的具体方法 |
 | **启动检查** | 分别报告 OP 授予和撤销切点的织入结果 |
-| **来源匹配** | 按调用栈类名匹配关键词，忽略大小写 |
+| **来源匹配** | 支持原有类名关键字匹配，也可按 Bukkit 插件名称精确匹配 |
 | **UUID 匹配** | 调用来源未命中时，按玩家 UUID 精确匹配 |
-| **安全审计** | 拦截时输出完整调用栈，便于追溯 |
+| **安全审计** | 记录来源命中的规则，拦截时输出调用栈 |
 | **热重载** | 配置修改后无需重启服务器 |
 
 ---
@@ -115,6 +115,8 @@ Incision 需要可用的 JVM 类重转换后端。动态附加受限的环境可
 # ============================================================================
 
 settings:
+  sourceMatchMode: legacy
+
   # 调用来源白名单（第一层验证）
   filter:
     - "dragoncore"
@@ -126,30 +128,24 @@ settings:
 
 ### 参数详解
 
-#### `settings.filter` - 调用来源白名单
+#### `settings.sourceMatchMode` 与 `settings.filter`
 
-| 属性       | 说明                         |
-|----------|----------------------------|
-| **类型**   | `List<String>`             |
-| **默认值**  | `["dragoncore"]`           |
-| **匹配策略** | 宽松匹配（类名包含关键字即认为可信，忽略大小写）   |
-| **作用**   | 信任特定插件或系统的调用，直接放行而不进行第二层验证 |
+| 模式 | `filter` 匹配方式 |
+| --- | --- |
+| `legacy` | 调用栈类名包含规则中的关键字，忽略大小写。旧配置缺少模式时使用此模式。 |
+| `plugin` | 通过实际调用类的类加载器确定最近的 Bukkit 调用插件，并按插件描述中的完整名称匹配，区分大小写。 |
 
-**使用场景：**
-
-- 信任的权限管理插件（如 LuckPerms、Essentials）
-- 自定义的管理插件或脚本
-- 服务器核心或框架的内部调用
-
-**配置示例：**
+启用精确匹配时，将原有关键字替换为插件描述中的名称。
 
 ```yaml
-filter:
-  - "LuckPerms"              # 匹配 LuckPerms 权限插件
-  - "Essentials"             # 匹配 Essentials 核心插件
-  - "com.myplugin"           # 匹配自定义插件的所有类
-  - "org.bukkit.craftbukkit" # 匹配 Bukkit 内部调用
+settings:
+  sourceMatchMode: plugin
+  filter:
+    - "LuckPerms"
+    - "Essentials"
 ```
+
+两种模式都按列表顺序取第一个命中的非空规则。来源无法归属、未命中、列表为空或模式值无法识别时，继续核对 `opUniqueId`。同步委托调用按实际执行 OP 操作的最近调用插件归属。
 
 #### `settings.opUniqueId` - 玩家 UUID 白名单
 
@@ -374,6 +370,12 @@ taboolib {
 ```
 
 #### 查看拦截日志
+
+来源白名单放行时，`OP_SOURCE_MATCH` 会写入匹配模式、从 1 开始的规则序号、规则值、实际来源和切点签名。一次操作经过 Bukkit 与 NMS 两层切点时，两层可分别记录命中。
+
+```text
+OP_SOURCE_MATCH mode=plugin ruleIndex=2 rule="Essentials" source="Essentials" target=org/bukkit/craftbukkit/entity/CraftPlayer.setOp(Z)V
+```
 
 拦截操作会在控制台输出：
 
