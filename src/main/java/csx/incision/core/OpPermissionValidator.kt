@@ -11,7 +11,7 @@ internal data class OpPlayer(val uuid: UUID, val name: String?)
 /** 对授予和撤销 OP 使用同一套来源及目标白名单。 */
 internal object OpPermissionValidator {
 
-    /** 来源或 UUID 任一白名单命中即可放行，原始 void 方法体由 Incision 继续执行一次。 */
+    /** 来源或 UUID 任一白名单命中即可放行。空分派结果使 void 方法在其宿主类内继续执行。 这个入口也适用于重载切点，许可分支无需调用 Incision 提取的伴生方法体。 */
     fun intercept(theatre: Theatre, player: () -> OpPlayer?): Any? {
         val config = ConfigUtils.config
         val mode =

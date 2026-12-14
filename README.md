@@ -271,6 +271,7 @@ graph TB
 - Bukkit 路径从当前 `CraftServer` 所在包得到在线和离线玩家实现，注册可执行的 `setOp(boolean)`。
 - NMS 路径从 `CraftServer#getHandle` 得到玩家列表类型。对已知方法名直接识别操作，对混淆方法沿 `setOp(true)` 和 `setOp(false)` 的字节码分支查找调用。
 - 旧版身份参数为 `GameProfile`，较新的服务端使用 `NameAndId`。两条路径最终按 UUID 应用同一规则。
+- OP 放行通过空分派结果继续执行宿主类中的原方法体。TabooLib `6.5.0-3d05d45` 在定义同名重载的伴生类时可能记录 `Duplicate method name "op$body"`。`/csxincision status` 可分别确认授予和撤销的入口织入情况。
 
 ### 查看切点状态
 
